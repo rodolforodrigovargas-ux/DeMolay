@@ -21,7 +21,7 @@ button { font: inherit; cursor: pointer; }
 .category-label { border: 1px solid rgba(212,175,55,.25); border-radius: 999px; padding: 5px 9px; font-size: 9px; font-weight: 700; letter-spacing: .1em; color: var(--gold); text-transform: uppercase; }
 .diagram-chip { display: inline-flex; align-items: center; justify-content: center; min-width: 29px; border: 1px solid rgba(212,175,55,.25); border-radius: 5px; padding: 4px 7px; font-size: 10px; font-weight: 700; letter-spacing: .08em; color: var(--gold); background: rgba(212,175,55,.07); }
 .diagram-chip-large { min-width: 38px; padding: 8px 10px; font-size: 12px; }
-.workspace-placeholder { display: flex; min-height: 390px; align-items: center; justify-content: center; overflow: hidden; position: relative; border: 1px dashed rgba(212,175,55,.3); border-radius: 16px; background: radial-gradient(circle at center, rgba(212,175,55,.07), transparent 45%), repeating-linear-gradient(45deg, transparent, transparent 12px, rgba(255,255,255,.018) 12px, rgba(255,255,255,.018) 13px), var(--card); }
-.workspace-placeholder::after { position: absolute; inset: 10%; border: 1px solid rgba(212,175,55,.08); border-radius: 50%; content: ''; }
+.temple-workspace { display: flex; min-height: min(78vh, 900px); align-items: center; justify-content: center; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; padding: clamp(18px, 4vw, 42px); background: var(--card); }
+.temple-floor-plan { display: block; width: min(100%, 570px); height: auto; color: var(--text); }
 .control-button { border-radius: 8px; }
-@media (max-width: 480px) { .ceremony-card { padding: 18px; } .workspace-placeholder { min-height: 340px; } }
+@media (max-width: 480px) { .ceremony-card { padding: 18px; } .temple-workspace { min-height: 0; padding: 12px; } }
