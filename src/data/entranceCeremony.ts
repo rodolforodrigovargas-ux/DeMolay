@@ -44,12 +44,54 @@ export const marshalRoute: Point[] = [
 ]
 
 export const trianglePositions: Record<string, Point> = {
-  MC: { x: 300, y: 510 },
-  '1C': { x: 270, y: 543 }, Cap: { x: 300, y: 543 }, '2C': { x: 330, y: 543 },
+  MC: { x: 300, y: 500 },
+  '1C': { x: 260, y: 543 }, Cap: { x: 300, y: 543 }, '2C': { x: 340, y: 543 },
   '1D': { x: 235, y: 580 }, Pb: { x: 278, y: 580 }, Esc: { x: 322, y: 580 }, '2D': { x: 365, y: 580 },
   '1M': { x: 195, y: 620 }, Ora: { x: 247, y: 620 }, T: { x: 300, y: 620 }, Hos: { x: 353, y: 620 }, '2M': { x: 405, y: 620 },
   '7P': { x: 140, y: 670 }, '6P': { x: 193, y: 670 }, '5P': { x: 247, y: 670 }, '4P': { x: 300, y: 670 },
   '3P': { x: 353, y: 670 }, '2P': { x: 407, y: 670 }, '1P': { x: 460, y: 670 },
+}
+
+export const mcForwardPosition: Point = { x: 300, y: 470 }
+export const mcalBelowMcPosition: Point = { x: 300, y: 506 }
+
+export const triangleCrouchRows = [
+  ['Mcal', 'MC'],
+  ['1C', 'Cap', '2C'],
+  ['1D', 'Pb', 'Esc', '2D'],
+  ['1M', 'Ora', 'T', 'Hos', '2M'],
+  ['7P', '6P', '5P', '4P', '3P', '2P', '1P'],
+]
+
+export const step22Routes = {
+  mc: [trianglePositions.MC, mcForwardPosition],
+  mcal: [marshal.final, { x: 420, y: 260 }, { x: 420, y: 500 }, mcalBelowMcPosition],
+}
+
+export const step23Routes = {
+  mc: [mcForwardPosition, { x: 180, y: 470 }],
+  mcal: [mcalBelowMcPosition, { x: 180, y: 506 }],
+}
+
+export const step24Pivot: Point = { x: 180, y: 488 }
+
+export const step25Routes = {
+  mc: [{ x: 198, y: 488 }, { x: 198, y: 260 }],
+  mcal: [{ x: 162, y: 488 }, { x: 162, y: 260 }],
+}
+
+export const step26Pivot: Point = { x: 180, y: 260 }
+
+export const step27Routes = {
+  mc: [{ x: 180, y: 278 }, { x: 300, y: 270 }],
+  mcal: [{ x: 180, y: 242 }, { x: 300, y: 234 }],
+}
+
+export const step28Pivot: Point = { x: 300, y: 252 }
+
+export const step29Routes = {
+  mc: [{ x: 318, y: 252 }, { x: 300, y: 91 }],
+  mcal: [{ x: 282, y: 252 }, { x: 432, y: 184 }],
 }
 
 export const vaultPositions: Record<string, Point> = Object.fromEntries(

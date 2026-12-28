@@ -7,12 +7,14 @@ export interface AnimatedOfficer {
   label: string
   position: Point
   status: 'waiting' | 'active' | 'positioned'
+  crouched?: boolean
 }
 
 interface TempleFloorPlanProps extends SVGProps<SVGSVGElement> {
   officers?: AnimatedOfficer[]
   showGuides?: boolean
   activeRouteOfficerIds?: string[]
+  activeRouteStartPositions?: Record<string, Point>
 }
 
 const lineProps = {
@@ -34,7 +36,7 @@ function Desk({ x, y, width = 48, height = 28 }: { x: number; y: number; width?:
 function Bench({ x, y }: { x: number; y: number }) { return <rect x={x} y={y} width="29" height="190" {...lineProps} /> }
 function Candle({ cx, cy }: { cx: number; cy: number }) { return <circle cx={cx} cy={cy} r="10" {...lineProps} /> }
 
-export function TempleFloorPlan({ className, officers, showGuides = false, activeRouteOfficerIds = [], ...props }: TempleFloorPlanProps) {
+export function TempleFloorPlan({ className, officers, showGuides = false, activeRouteOfficerIds = [], activeRouteStartPositions = {}, ...props }: TempleFloorPlanProps) {
   return (
     <svg className={className} viewBox="0 0 600 1200" role="img" aria-label="Plano de la Sala Capitular con formación de entrada" preserveAspectRatio="xMidYMid meet" {...props}>
       <g id="layer-floor">
@@ -59,6 +61,7 @@ export function TempleFloorPlan({ className, officers, showGuides = false, activ
         <Chair x={526} y={820} />
       </g>
       <g id="layer-altar" {...lineProps}>
+        <rect x="180" y="260" width="240" height="240" fill="none" stroke="currentColor" strokeWidth="1.5" opacity="0.3" />
         <g transform="translate(0 -65)">
           <rect x="254" y="468" width="92" height="52" /><rect x="263" y="476" width="74" height="36" /><path d="M278 476v36M300 476v36M322 476v36" />
         </g>
@@ -75,14 +78,18 @@ export function TempleFloorPlan({ className, officers, showGuides = false, activ
               <polyline points="340,940 340,855 395,855 395,805 488,805" fill="none" stroke="#22c55e" strokeWidth="2" opacity="0.82" />
             </>)}
           <path d={`M${trianglePositions.MC.x} ${trianglePositions.MC.y} L${trianglePositions['1C'].x} ${trianglePositions['1C'].y} L${trianglePositions['1D'].x} ${trianglePositions['1D'].y} L${trianglePositions['1M'].x} ${trianglePositions['1M'].y} L${trianglePositions['7P'].x} ${trianglePositions['7P'].y} M${trianglePositions.MC.x} ${trianglePositions.MC.y} L${trianglePositions['2C'].x} ${trianglePositions['2C'].y} L${trianglePositions['2D'].x} ${trianglePositions['2D'].y} L${trianglePositions['2M'].x} ${trianglePositions['2M'].y} L${trianglePositions['1P'].x} ${trianglePositions['1P'].y}`} fill="none" stroke="currentColor" strokeWidth="1.4" strokeDasharray="4 5" opacity="0.45" />
-          {activeRouteOfficerIds.filter((id) => id !== 'Mcal').map((id) => <polyline key={id} points={routes[id].map(({ x, y }) => `${x},${y}`).join(' ')} fill="none" stroke="var(--gold, #d4af37)" strokeWidth="2.2" opacity="0.9" />)}
+          {activeRouteOfficerIds.filter((id) => id !== 'Mcal').map((id) => {
+            const routeStart = activeRouteStartPositions[id]
+            const route = routeStart ? [routeStart, ...routes[id].slice(1)] : routes[id]
+            return <polyline key={id} points={route.map(({ x, y }) => `${x},${y}`).join(' ')} fill="none" stroke="var(--gold, #d4af37)" strokeWidth="2.2" opacity="0.9" />
+          })}
         </>}
       </g>
       <g id="layer-officers">
-        {officers?.map((officer) => <g key={officer.id} transform={`translate(${officer.position.x} ${officer.position.y})`} opacity={officer.status === 'waiting' ? 0.48 : 1}>
-          <circle r="15" fill="var(--card, #131926)" stroke={officer.status === 'active' ? 'var(--gold, #d4af37)' : 'currentColor'} strokeWidth={officer.status === 'active' ? 2.5 : 1.8} />
-          {officer.status === 'active' && <circle r="19" fill="none" stroke="var(--gold, #d4af37)" strokeWidth="1" opacity="0.65" />}
-          <text textAnchor="middle" dominantBaseline="central" fontSize={officer.label.length > 2 ? '5.5' : '7'} fontWeight="700" fill="currentColor">{officer.label}</text>
+        {officers?.map((officer) => <g key={officer.id} transform={`translate(${officer.position.x} ${officer.position.y})`} opacity={officer.crouched ? 0.35 : officer.status === 'waiting' ? 0.48 : 1} style={{ transition: 'opacity 400ms ease' }}>
+          <circle r="18" fill="var(--card, #131926)" stroke={officer.status === 'active' ? 'var(--gold, #d4af37)' : 'currentColor'} strokeWidth={officer.status === 'active' ? 2.5 : 1.8} />
+          {officer.status === 'active' && <circle r="22" fill="none" stroke="var(--gold, #d4af37)" strokeWidth="1" opacity="0.65" />}
+          <text textAnchor="middle" dominantBaseline="central" fontSize={officer.label.length > 2 ? '7.5' : '9'} fontWeight="800" fill="currentColor">{officer.label}</text>
         </g>)}
       </g>
     </svg>
