@@ -96,24 +96,27 @@ export const step29Routes = {
 
 export const vaultPositions: Record<string, Point> = Object.fromEntries(
   pairs.flatMap((entry, index) => [
-    [entry.left.id, { x: 260, y: 982 + index * 22 }],
-    [entry.right.id, { x: 340, y: 982 + index * 22 }],
+    [entry.left.id, { x: entry.left.id === 'Hos' ? 340 : 260, y: 982 + index * 22 }],
+    [entry.right.id, { x: entry.right.id === 'Ora' ? 260 : 340, y: 982 + index * 22 }],
   ]),
 )
 
 export const routes: Record<string, Point[]> = Object.fromEntries(
-  [['Mcal', marshalRoute], ...pairs.flatMap((entry) => [entry.left, entry.right].map((officer) => [
-    officer.id,
-    [
-      vaultPositions[officer.id],
-      { x: officer.side === 'left' ? 260 : 340, y: 940 },
-      { x: officer.side === 'left' ? 260 : 340, y: 855 },
-      { x: officer.side === 'left' ? 205 : 395, y: 855 },
-      { x: officer.side === 'left' ? 205 : 395, y: 805 },
-      { x: officer.side === 'left' ? 112 : 488, y: 805 },
-      trianglePositions[officer.id],
-    ],
-  ]))],
+  [['Mcal', marshalRoute], ...pairs.flatMap((entry) => [entry.left, entry.right].map((officer) => {
+    const side = officer.id === 'Hos' ? 'right' : officer.id === 'Ora' ? 'left' : officer.side
+    return [
+      officer.id,
+      [
+        vaultPositions[officer.id],
+        { x: side === 'left' ? 260 : 340, y: 940 },
+        { x: side === 'left' ? 260 : 340, y: 855 },
+        { x: side === 'left' ? 205 : 395, y: 855 },
+        { x: side === 'left' ? 205 : 395, y: 805 },
+        { x: side === 'left' ? 112 : 488, y: 805 },
+        trianglePositions[officer.id],
+      ],
+    ]
+  }))],
 )
 
 function pair(order: number, leftId: string, leftName: string, rightId: string, rightName: string): EntrancePair {
