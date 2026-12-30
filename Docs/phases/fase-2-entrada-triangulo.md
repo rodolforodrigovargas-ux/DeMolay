@@ -68,11 +68,11 @@ Respetar la estructura `<g>` ya creada en `TempleFloorPlan.tsx`:
 Construir controles limpios dentro del workspace de la Ceremonia de Entrada (solo activos cuando la ceremonia seleccionada es la de Entrada, o listos para reutilizar en futuras ceremonias):
 - **Play / Pausa** (`requestAnimationFrame` con `deltaTime` para movimiento suave a 60fps).
 - **Reiniciar** (devuelve a todos los oficiales a la Bóveda).
-- **Anterior paso / Siguiente paso** para recorrer la ceremonia en ambos sentidos: primero el ingreso del Mariscal y de cada pareja, luego cada fila que se agacha o se levanta y finalmente los pasos 22–29. El avance manual pausa los temporizadores para que cada estado pueda revisarse.
-- **Play / Pausa** debe poder reanudar o detener el avance automático desde cualquier paso con movimiento pendiente, incluidos la reverencia y los pasos 22–29; al completar el Paso 29 queda deshabilitado.
+- **Anterior paso / Siguiente paso** para recorrer la ceremonia en ambos sentidos: primero el ingreso del Mariscal y de cada pareja, luego cada fila que se agacha o se levanta y finalmente los pasos 22–30. El avance manual pausa los temporizadores para que cada estado pueda revisarse.
+- **Play / Pausa** debe poder reanudar o detener el avance automático desde cualquier paso con movimiento pendiente, incluidos la reverencia y los pasos 22–30; al completar el Paso 30 queda deshabilitado.
 - **Control de velocidad**: `0.5x`, `1x`, `1.5x`, `2x`.
 - **Toggle de guías visuales**: botón para mostrar/ocultar las rutas de ingreso y la silueta guía del Triángulo.
-- **Indicador de paso**: mostrar `Paso: N` junto al botón de guías. En el ingreso, cada paso representa una llegada a puesto: primero el Mariscal y luego cada pareja. No se cuenta cada tramo de la ruta ni el avance de la fila. Durante la reverencia, se suma un paso por cada fila que se agacha o se levanta; luego, cada movimiento final corresponde a un paso (22–29).
+- **Indicador de paso**: mostrar `Paso: N` junto al botón de guías. En el ingreso, cada paso representa una llegada a puesto: primero el Mariscal y luego cada pareja. No se cuenta cada tramo de la ruta ni el avance de la fila. Durante la reverencia, se suma un paso por cada fila que se agacha o se levanta; luego, cada movimiento final corresponde a un paso (22–30).
 - **Indicador de estado actual**: mostrar en pantalla qué pareja está ingresando (ej. *"Pareja 1 de N: MC y Capellán — Avanzando hacia el Triángulo"*), y un estado final claro cuando el Triángulo esté completo.
 
 ### 4. Reverencia al completar el Triángulo
@@ -88,7 +88,9 @@ Construir controles limpios dentro del workspace de la Ceremonia de Entrada (sol
 - **Paso 28:** antes de ir a sus sillas, ambos giran juntos alrededor del punto medio para que el Mcal quede a la izquierda del MC.
 - Después del Paso 28, esperan un segundo.
 - **Paso 29:** el `MC` y el Mariscal van simultáneamente en línea recta a sus sillas: el MC a la silla central con la cruz (`300,91`) y el Mcal a la silla superior derecha (`432,184`), donde antes se había colocado al MC.
-- La secuencia termina en el Paso 29.
+- **Paso 30:** un segundo después del Paso 29, los oficiales avanzan a sus puestos. Si comparten un pasillo, mantienen separación y avanzan en fila. Los Preceptores forman dos filas: `1P` lidera por la derecha y `2P` y `3P` lo siguen; `7P` lidera por la izquierda y `6P`, `5P` y `4P` lo siguen. Cada Preceptor sube en línea recta y gira horizontalmente hacia su puesto al llegar a su altura, sin diagonales. Los destinos son: `1C` (`300,810`), `Cap` (`396,184`), `2C` (`552,482`), `1D` (`194,184`), `Pb` (`158,184`), `Esc` (`492,115`), `2D` (`526,820`), `1M` (`376,744`), `Ora` (`108,115`), `T` (`540,56`), `Hos` (`524,320`), `2M` (`224,744`), `1P` (`523,244`), `2P` (`523,394`), `3P` (`523,572`), `7P` (`77,244`), `6P` (`77,318`), `5P` (`77,394`) y `4P` (`77,572`).
+- Añadir una silla sin escritorio en el puesto marcado para el Tesorero (`540,56`).
+- La secuencia termina en el Paso 30.
 - La secuencia se reinicia al reiniciar o retroceder la ceremonia.
 
 ---
@@ -110,5 +112,6 @@ Construir controles limpios dentro del workspace de la Ceremonia de Entrada (sol
 - [ ] En el Paso 27, ambos llegan al centro del borde superior manteniendo al Mcal arriba (`300,234`) y al MC abajo (`300,270`).
 - [ ] En el Paso 28, antes de ir a las sillas, giran para que el Mcal quede a la izquierda del MC.
 - [ ] Después del Paso 28, esperan un segundo y llegan simultáneamente en línea recta a sus sillas: MC (`300,91`) y Mcal (`432,184`), ambos con el tamaño normal.
-- [ ] La secuencia termina al llegar a las sillas, en el Paso 29.
-- [ ] Los controles de Play/Pausa, Reiniciar, Velocidad, Anterior paso, Siguiente paso y Toggle de guías recorren todos los estados hasta el Paso 29 sin desincronizar posiciones.
+- [ ] En el Paso 30, los Preceptores avanzan en dos filas ordenadas por rutas ortogonales, sin diagonales, y cada uno gira hacia su puesto al llegar a su altura; todos los oficiales terminan en los puestos señalados sin superponerse.
+- [ ] La secuencia termina al completar los movimientos marcados, en el Paso 30.
+- [ ] Los controles de Play/Pausa, Reiniciar, Velocidad, Anterior paso, Siguiente paso y Toggle de guías recorren todos los estados hasta el Paso 30 sin desincronizar posiciones.

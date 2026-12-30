@@ -1,6 +1,6 @@
 import type { SVGProps } from 'react'
 import type { Point } from '../data/entranceCeremony'
-import { routes, trianglePositions } from '../data/entranceCeremony'
+import { routes, step30Routes, trianglePositions } from '../data/entranceCeremony'
 
 export interface AnimatedOfficer {
   id: string
@@ -53,12 +53,13 @@ export function TempleFloorPlan({ className, officers, showGuides = false, activ
       </g>
       <g id="layer-furniture" {...lineProps}>
         <Chair x={300} y={91} />
-        <Desk x={150} y={115} width={42} height={54} /><Chair x={108} y={115} rotate={90} /><Chair x={168} y={184} /><Chair x={194} y={184} />
-        <Desk x={450} y={115} width={42} height={54} /><Chair x={492} y={115} rotate={-90} /><Chair x={432} y={184} /><Chair x={406} y={184} />
+        <Desk x={150} y={115} width={42} height={54} /><Chair x={108} y={115} rotate={90} /><Chair x={158} y={184} /><Chair x={194} y={184} />
+        <Desk x={450} y={115} width={42} height={54} /><Chair x={492} y={115} rotate={-90} /><Chair x={432} y={184} /><Chair x={396} y={184} />
         <Bench x={62} y={226} /><Bench x={509} y={226} /><Bench x={62} y={548} /><Bench x={509} y={548} />
         <Desk x={510} y={482} width={42} height={54} /><Chair x={552} y={482} rotate={-90} />
         <Desk x={300} y={770} width={72} height={40} /><Chair x={300} y={810} /><Chair x={224} y={744} /><Chair x={376} y={744} />
         <Chair x={526} y={820} />
+        <Chair x={540} y={56} />
       </g>
       <g id="layer-altar" {...lineProps}>
         <rect x="180" y="260" width="240" height="240" fill="none" stroke="currentColor" strokeWidth="1.5" opacity="0.3" />
@@ -80,7 +81,15 @@ export function TempleFloorPlan({ className, officers, showGuides = false, activ
           <path d={`M${trianglePositions.MC.x} ${trianglePositions.MC.y} L${trianglePositions['1C'].x} ${trianglePositions['1C'].y} L${trianglePositions['1D'].x} ${trianglePositions['1D'].y} L${trianglePositions['1M'].x} ${trianglePositions['1M'].y} L${trianglePositions['7P'].x} ${trianglePositions['7P'].y} M${trianglePositions.MC.x} ${trianglePositions.MC.y} L${trianglePositions['2C'].x} ${trianglePositions['2C'].y} L${trianglePositions['2D'].x} ${trianglePositions['2D'].y} L${trianglePositions['2M'].x} ${trianglePositions['2M'].y} L${trianglePositions['1P'].x} ${trianglePositions['1P'].y}`} fill="none" stroke="currentColor" strokeWidth="1.4" strokeDasharray="4 5" opacity="0.45" />
           {activeRouteOfficerIds.filter((id) => id !== 'Mcal').map((id) => {
             const routeStart = activeRouteStartPositions[id]
-            const route = routeStart ? [routeStart, ...routes[id].slice(1)] : routes[id]
+            const isStep30Route = Object.prototype.hasOwnProperty.call(step30Routes, id)
+              && routeStart !== undefined
+              && (
+                (id === '1C' && routeStart.x === trianglePositions['1C'].x && routeStart.y === trianglePositions['1C'].y)
+                || (id === 'Cap' && routeStart.x === trianglePositions.Cap.x && routeStart.y === trianglePositions.Cap.y)
+              )
+            const route = routeStart
+              ? [routeStart, ...(isStep30Route ? step30Routes[id].slice(1) : routes[id].slice(1))]
+              : isStep30Route ? step30Routes[id] : routes[id]
             return <polyline key={id} points={route.map(({ x, y }) => `${x},${y}`).join(' ')} fill="none" stroke="var(--gold, #d4af37)" strokeWidth="2.2" opacity="0.9" />
           })}
         </>}

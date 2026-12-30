@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ChevronLeft, ChevronRight, Eye, EyeOff, Pause, Play, RotateCcw } from 'lucide-react'
 import type { Ceremony } from '../types/ceremony'
-import { marshal, pairs, routes, step22Routes, step23Routes, step24Pivot, step25Routes, step26Pivot, step27Routes, step28Pivot, step29Routes, triangleCrouchRows, trianglePositions, vaultPositions } from '../data/entranceCeremony'
+import { marshal, pairs, routes, step22Routes, step23Routes, step24Pivot, step25Routes, step26Pivot, step27Routes, step28Pivot, step29Routes, step30Routes, step30StartDelays, triangleCrouchRows, trianglePositions, vaultPositions } from '../data/entranceCeremony'
 import { TempleFloorPlan, type AnimatedOfficer } from './TempleFloorPlan'
 
 interface CeremonyWorkspaceProps { ceremony: Ceremony; onBack: () => void }
@@ -18,11 +18,13 @@ const STEP26_DURATION = 600
 const STEP27_DURATION = 1500
 const STEP28_DURATION = 600
 const STEP29_DURATION = 2500
+const STEP30_DURATION = 6000
 const FINALE_HANDOFF = 500
 const CHAIR_HANDOFF = 1000
+const STEP30_HANDOFF = 1000
 const VAULT_SLOT_SPACING = 22
 
-type FinaleStage = 'idle' | 'handoff' | 'step22' | 'step23' | 'step24' | 'step25' | 'step26' | 'step27' | 'step28' | 'chairHandoff' | 'step29' | 'complete'
+type FinaleStage = 'idle' | 'handoff' | 'step22' | 'step23' | 'step24' | 'step25' | 'step26' | 'step27' | 'step28' | 'chairHandoff' | 'step29' | 'step30Handoff' | 'step30' | 'complete'
 
 function pointAtRoute(route: { x: number; y: number }[], progress: number) {
   if (progress <= 0) return route[0]
@@ -102,17 +104,18 @@ export function CeremonyWorkspace({ ceremony, onBack }: CeremonyWorkspaceProps) 
     return undefined
   }, [crouchedRowCount, finaleStage, isManualStepping, isPlaying, isTriangleComplete, standingRowCount])
   useEffect(() => {
-    if (!isPlaying || isManualStepping || (finaleStage !== 'handoff' && finaleStage !== 'chairHandoff')) return undefined
+    if (!isPlaying || isManualStepping || (finaleStage !== 'handoff' && finaleStage !== 'chairHandoff' && finaleStage !== 'step30Handoff')) return undefined
     const isChairHandoff = finaleStage === 'chairHandoff'
+    const isStep30Handoff = finaleStage === 'step30Handoff'
     const timeout = window.setTimeout(() => {
-      if (isChairHandoff) setFinaleProgress(0)
-      setFinaleStage(isChairHandoff ? 'step29' : 'step22')
-    }, isChairHandoff ? CHAIR_HANDOFF : FINALE_HANDOFF)
+      if (isChairHandoff || isStep30Handoff) setFinaleProgress(0)
+      setFinaleStage(isChairHandoff ? 'step29' : isStep30Handoff ? 'step30' : 'step22')
+    }, isChairHandoff ? CHAIR_HANDOFF : isStep30Handoff ? STEP30_HANDOFF : FINALE_HANDOFF)
     return () => window.clearTimeout(timeout)
   }, [finaleStage, isManualStepping, isPlaying])
   useEffect(() => {
     if (!isPlaying || isManualStepping) return undefined
-    if (finaleStage !== 'step22' && finaleStage !== 'step23' && finaleStage !== 'step24' && finaleStage !== 'step25' && finaleStage !== 'step26' && finaleStage !== 'step27' && finaleStage !== 'step28' && finaleStage !== 'step29') return undefined
+    if (finaleStage !== 'step22' && finaleStage !== 'step23' && finaleStage !== 'step24' && finaleStage !== 'step25' && finaleStage !== 'step26' && finaleStage !== 'step27' && finaleStage !== 'step28' && finaleStage !== 'step29' && finaleStage !== 'step30') return undefined
     const duration = finaleStage === 'step22'
       ? STEP22_DURATION
       : finaleStage === 'step23'
@@ -125,7 +128,9 @@ export function CeremonyWorkspace({ ceremony, onBack }: CeremonyWorkspaceProps) 
               ? STEP26_DURATION
               : finaleStage === 'step27'
                 ? STEP27_DURATION
-                : finaleStage === 'step28' ? STEP28_DURATION : STEP29_DURATION
+                : finaleStage === 'step28'
+                  ? STEP28_DURATION
+                  : finaleStage === 'step29' ? STEP29_DURATION : STEP30_DURATION
     const startingProgress = finaleProgress
     let frame = 0
     let startedAt: number | undefined
@@ -155,6 +160,8 @@ export function CeremonyWorkspace({ ceremony, onBack }: CeremonyWorkspaceProps) 
         } else if (finaleStage === 'step28') {
           setFinaleStage('chairHandoff')
         } else if (finaleStage === 'step29') {
+          setFinaleStage('step30Handoff')
+        } else if (finaleStage === 'step30') {
           setFinaleStage('complete')
         }
       } else {
@@ -241,7 +248,7 @@ export function CeremonyWorkspace({ ceremony, onBack }: CeremonyWorkspaceProps) 
         ? step25Routes.mc
         : finaleStage === 'step27'
           ? step27Routes.mc
-          : finaleStage === 'step29' || finaleStage === 'complete'
+          : finaleStage === 'step29' || finaleStage === 'step30Handoff'
             ? step29Routes.mc
         : undefined
   const mcalFinaleRoute = finaleStage === 'step22'
@@ -252,7 +259,7 @@ export function CeremonyWorkspace({ ceremony, onBack }: CeremonyWorkspaceProps) 
         ? step25Routes.mcal
         : finaleStage === 'step27'
           ? step27Routes.mcal
-          : finaleStage === 'step29' || finaleStage === 'complete'
+            : finaleStage === 'step29' || finaleStage === 'step30Handoff'
             ? step29Routes.mcal
         : undefined
 
@@ -271,11 +278,18 @@ export function CeremonyWorkspace({ ceremony, onBack }: CeremonyWorkspaceProps) 
     const turnPivot = finaleStage === 'step24' ? step24Pivot : finaleStage === 'step26' ? step26Pivot : step28Pivot
     const turnProgress = finaleStage === 'chairHandoff' ? 1 : finaleProgress
     const turnDirection = finaleStage === 'step28' || finaleStage === 'chairHandoff' ? -1 : 1
+    const step30Route = step30Routes[officer.id]
+    const step30Delay = step30StartDelays[officer.id] ?? 0
+    const step30Progress = Math.max(0, Math.min((finaleProgress - step30Delay) / (1 - step30Delay), 1))
     const position = isPositioned
       ? officer.id === 'MC' && mcFinaleRoute
         ? pointAtRoute(mcFinaleRoute, finaleStage === 'step22' ? Math.min(finaleProgress * STEP22_DURATION / MC_FORWARD_DURATION, 1) : finaleProgress)
         : officer.id === 'MC' && isTurning
           ? pointOnQuarterTurn(turnStart, turnPivot, turnProgress, turnDirection)
+          : (finaleStage === 'step30' || finaleStage === 'complete')
+            ? officer.id === 'MC'
+              ? step29Routes.mc[step29Routes.mc.length - 1]
+              : step30Route ? pointAtRoute(step30Route, step30Progress) : trianglePositions[officer.id]
         : trianglePositions[officer.id]
       : isActive
         ? pointAtRoute(route, progress)
@@ -307,6 +321,8 @@ export function CeremonyWorkspace({ ceremony, onBack }: CeremonyWorkspaceProps) 
             finaleStage === 'chairHandoff' ? 1 : finaleProgress,
             finaleStage === 'step28' || finaleStage === 'chairHandoff' ? -1 : 1,
           )
+          : finaleStage === 'step30' || finaleStage === 'complete'
+            ? step29Routes.mcal[step29Routes.mcal.length - 1]
           : marshal.final
       : pointAtRoute(routes.Mcal, progress),
     status: marshalComplete ? 'positioned' : 'active',
@@ -352,32 +368,36 @@ export function CeremonyWorkspace({ ceremony, onBack }: CeremonyWorkspaceProps) 
               ? 6
               : finaleStage === 'step28' || finaleStage === 'chairHandoff'
                 ? 7
-                : finaleStage === 'step29' || finaleStage === 'complete' ? 8 : 0
+                : finaleStage === 'step29' || finaleStage === 'step30Handoff'
+                  ? 8
+                  : finaleStage === 'step30' || finaleStage === 'complete' ? 9 : 0
   const currentStep = !marshalComplete
     ? 1
     : isTriangleComplete
       ? pairs.length + 1 + crouchedRowCount + standingRowCount + finaleStepOffset
       : activePairIndex + 2
-  const lastStep = pairs.length + 9 + triangleCrouchRows.length * 2
+  const lastStep = pairs.length + 10 + triangleCrouchRows.length * 2
   const moveToStep = (step: number) => {
     const targetStep = Math.max(1, Math.min(lastStep, step))
     const nextMarshalComplete = targetStep > 1
     const nextPairIndex = targetStep <= pairs.length + 1 ? Math.max(0, targetStep - 2) : pairs.length
     const nextCrouchedRowCount = targetStep >= 12 ? Math.min(targetStep - 11, triangleCrouchRows.length) : 0
     const nextStandingRowCount = targetStep >= 17 ? Math.min(targetStep - 16, triangleCrouchRows.length) : 0
-    const nextFinaleStage: FinaleStage = targetStep === lastStep - 7
+    const nextFinaleStage: FinaleStage = targetStep === lastStep - 8
       ? 'step22'
-      : targetStep === lastStep - 6
+      : targetStep === lastStep - 7
         ? 'step23'
-        : targetStep === lastStep - 5
+        : targetStep === lastStep - 6
           ? 'step24'
-          : targetStep === lastStep - 4
+          : targetStep === lastStep - 5
             ? 'step25'
-            : targetStep === lastStep - 3
+            : targetStep === lastStep - 4
               ? 'step26'
-              : targetStep === lastStep - 2
+              : targetStep === lastStep - 3
                 ? 'step27'
-                : targetStep === lastStep - 1 ? 'step28' : targetStep === lastStep ? 'step29' : 'idle'
+                : targetStep === lastStep - 2
+                  ? 'step28'
+                  : targetStep === lastStep - 1 ? 'step29' : targetStep === lastStep ? 'step30' : 'idle'
 
     setIsPlaying(false)
     setIsManualStepping(true)
@@ -390,7 +410,7 @@ export function CeremonyWorkspace({ ceremony, onBack }: CeremonyWorkspaceProps) 
     setCrouchedRowCount(nextCrouchedRowCount)
     setStandingRowCount(nextStandingRowCount)
     setFinaleStage(nextFinaleStage)
-    setFinaleProgress(targetStep >= lastStep - 7 ? 1 : 0)
+    setFinaleProgress(targetStep >= lastStep - 8 ? 1 : 0)
     setQueueProgress(1)
     queueProgressRef.current = 1
     setIsQueueAdvancing(false)
@@ -416,8 +436,12 @@ export function CeremonyWorkspace({ ceremony, onBack }: CeremonyWorkspaceProps) 
               ? 'Pausa antes de ir a sus sillas'
               : finaleStage === 'step29'
                 ? 'MC y Mcal van en línea recta a sus sillas'
+                : finaleStage === 'step30Handoff'
+                  ? 'Pausa de un segundo antes del paso 30'
+                  : finaleStage === 'step30'
+                    ? 'Los oficiales y Preceptores avanzan a sus puestos'
                 : finaleStage === 'complete'
-                  ? 'MC y Mcal llegaron a sus sillas'
+                  ? 'Los oficiales y Preceptores llegaron a sus puestos'
           : standingRowCount === triangleCrouchRows.length
             ? 'Todos de pie'
             : standingRowCount > 0
@@ -447,7 +471,7 @@ export function CeremonyWorkspace({ ceremony, onBack }: CeremonyWorkspaceProps) 
         <p className="mt-3 text-sm font-medium text-[var(--muted)]">{!marshalComplete ? <>Mariscal <strong className="text-[var(--text)]">Mcal</strong> — {isPlaying ? 'realizando el recorrido inicial' : 'listo para ingresar'}</> : activePair ? <>Pareja {activePair.order} de {pairs.length}: <strong className="text-[var(--text)]">{activePair.left.label} y {activePair.right.label}</strong> — {isQueueAdvancing ? 'avanzando en la Bóveda' : isPlaying ? 'ingresando hacia el Triángulo' : 'lista para ingresar'}</> : isTriangleComplete ? <strong className="text-[var(--gold)]">{finaleStatus}</strong> : <strong className="text-[var(--gold)]">Triángulo completo</strong>}</p>
       </section>}
       <section className="temple-workspace mt-10" aria-label="Plano base de la Sala Capitular">
-        <TempleFloorPlan className="temple-floor-plan" officers={isEntranceCeremony ? officersWithMarshal : undefined} showGuides={isEntranceCeremony && showGuides} activeRouteOfficerIds={isEntranceCeremony ? (!marshalComplete ? ['Mcal'] : activePair && !isQueueAdvancing ? [activePair.left.id, activePair.right.id] : []) : []} activeRouteStartPositions={activeRouteStartPositions} />
+        <TempleFloorPlan className="temple-floor-plan" officers={isEntranceCeremony ? officersWithMarshal : undefined} showGuides={isEntranceCeremony && showGuides} activeRouteOfficerIds={isEntranceCeremony ? (!marshalComplete ? ['Mcal'] : finaleStage === 'step30' || finaleStage === 'complete' ? [] : activePair && !isQueueAdvancing ? [activePair.left.id, activePair.right.id] : []) : []} activeRouteStartPositions={activeRouteStartPositions} />
       </section>
       <div className="mt-5 flex justify-center gap-3 opacity-50"><button className="control-button" disabled>← Anterior</button><button className="control-button" disabled>Siguiente →</button></div>
     </main>
